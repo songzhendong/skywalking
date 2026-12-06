@@ -27,21 +27,43 @@ input:
         group: test-value
       value: 100.0
   rocketmq_group_get_latency_by_storetime:
+    # Two brokers for the same group; sum would report 100, max keeps the worst (90).
     - labels:
         cluster: test-cluster
+        broker: broker-a
         topic: test-topic
         group: test-value
-      value: 100.0
+      value: 10.0
+    - labels:
+        cluster: test-cluster
+        broker: broker-b
+        topic: test-topic
+        group: test-value
+      value: 90.0
   rocketmq_producer_tps:
     - labels:
         cluster: test-cluster
         topic: test-topic
       value: 100.0
   rocketmq_consumer_tps:
+    # Same group across two brokers; sum keeps group and adds brokers (4+6=10).
+    - labels:
+        cluster: test-cluster
+        broker: broker-a
+        topic: test-topic
+        group: group-a
+      value: 4.0
+    - labels:
+        cluster: test-cluster
+        broker: broker-b
+        topic: test-topic
+        group: group-a
+      value: 6.0
     - labels:
         cluster: test-cluster
         topic: test-topic
-      value: 100.0
+        group: group-b
+      value: 90.0
   rocketmq_producer_offset:
     - labels:
         cluster: test-cluster
@@ -89,7 +111,7 @@ expected:
           cluster: 'rocketmq::test-cluster'
           topic: test-topic
           group: test-value
-        value: 100.0
+        value: 90.0
   meter_rocketmq_topic_producer_tps:
     entities:
       - scope: ENDPOINT
@@ -101,7 +123,7 @@ expected:
           cluster: 'rocketmq::test-cluster'
           topic: test-topic
         value: 100.0
-  meter_rocketmq_topic_consumer_group_tps:
+  meter_rocketmq_topic_consumer_tps_by_group:
     entities:
       - scope: ENDPOINT
         service: 'rocketmq::test-cluster'
@@ -111,7 +133,13 @@ expected:
       - labels:
           cluster: 'rocketmq::test-cluster'
           topic: test-topic
-        value: 100.0
+          group: group-a
+        value: 10.0
+      - labels:
+          cluster: 'rocketmq::test-cluster'
+          topic: test-topic
+          group: group-b
+        value: 90.0
   meter_rocketmq_topic_producer_offset:
     entities:
       - scope: ENDPOINT
