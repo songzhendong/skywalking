@@ -97,6 +97,48 @@ input:
         cluster_name: test-cluster
         metrics_name: cluster.outbound.test-cluster.upstream_cx_none_healthy
       value: 100.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_rq_time
+        le: '1'
+      value: 10.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_rq_time
+        le: '5'
+      value: 40.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_rq_time
+        le: '10'
+      value: 50.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_cx_connect_ms
+        le: '1'
+      value: 5.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_cx_connect_ms
+        le: '5'
+      value: 20.0
+    - labels:
+        app: test-app
+        instance: test-instance
+        cluster_name: test-cluster
+        metrics_name: cluster.outbound.test-cluster.upstream_cx_connect_ms
+        le: '10'
+      value: 25.0
 expected:
   envoy_heap_memory_used:
     entities:
@@ -311,3 +353,53 @@ expected:
           instance: test-instance
           cluster_name: test-cluster
         value: 50.0
+  envoy_cluster_up_rq_time_percentile:
+    entities:
+      - scope: SERVICE_INSTANCE
+        service: test-app
+        instance: test-instance
+        layer: MESH_DP
+    samples:
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '1'
+        value: 5.0
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '10'
+        value: 25.0
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '5'
+        value: 20.0
+  envoy_cluster_up_cx_connect_percentile:
+    entities:
+      - scope: SERVICE_INSTANCE
+        service: test-app
+        instance: test-instance
+        layer: MESH_DP
+    samples:
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '1'
+        value: 2.5
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '10'
+        value: 12.5
+      - labels:
+          app: test-app
+          instance: test-instance
+          cluster_name: test-cluster
+          le: '5'
+        value: 10.0

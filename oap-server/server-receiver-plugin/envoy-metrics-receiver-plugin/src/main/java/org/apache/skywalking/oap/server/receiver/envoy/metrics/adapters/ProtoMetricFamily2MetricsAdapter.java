@@ -66,6 +66,7 @@ public class ProtoMetricFamily2MetricsAdapter {
                                                        .sampleCount(it.getHistogram().getSampleCount())
                                                        .sampleSum(it.getHistogram().getSampleSum())
                                                        .buckets(buildBuckets(it.getHistogram().getBucketList()))
+                                                       .timestamp(adaptTimestamp(it))
                                                        .build()
                                    );
             default:

@@ -75,3 +75,7 @@ metricsRules:
     exp:  envoy_cluster_metrics.tagMatch('metrics_name' , '.+lb_healthy_panic').tagMatch('metrics_name' , 'cluster.outbound.+|cluster.inbound.+').sum(['app', 'instance' , 'cluster_name']).increase('PT1M')
   - name: cluster_up_cx_none_healthy_incr
     exp: envoy_cluster_metrics.tagMatch('metrics_name' , '.+upstream_cx_none_healthy').tagMatch('metrics_name' , 'cluster.outbound.+|cluster.inbound.+').sum(['app', 'instance' , 'cluster_name']).increase('PT1M')
+  - name: cluster_up_rq_time_percentile
+    exp: envoy_cluster_metrics.tagMatch('metrics_name' , '.+upstream_rq_time').tagMatch('metrics_name' , 'cluster.outbound.+|cluster.inbound.+').tagNotMatch('cluster_name' , '.+kube-system').sum(['app', 'instance' , 'cluster_name' , 'le']).increase('PT1M').histogram("le", TimeUnit.MILLISECONDS).histogram_percentile([50, 90, 99])
+  - name: cluster_up_cx_connect_percentile
+    exp: envoy_cluster_metrics.tagMatch('metrics_name' , '.+upstream_cx_connect_ms').tagMatch('metrics_name' , 'cluster.outbound.+|cluster.inbound.+').tagNotMatch('cluster_name' , '.+kube-system').sum(['app', 'instance' , 'cluster_name' , 'le']).increase('PT1M').histogram("le", TimeUnit.MILLISECONDS).histogram_percentile([50, 90, 99])
